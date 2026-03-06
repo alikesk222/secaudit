@@ -1,0 +1,7 @@
+frontend/.next/
+frontend/node_modules/
+api/__pycache__/
+api/checks/__pycache__/
+api/scans.json
+*.pyc
+.env
