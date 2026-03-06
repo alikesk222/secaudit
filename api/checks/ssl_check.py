@@ -1,3 +1,4 @@
+# -*- coding: utf-8 -*-
 import ssl
 import socket
 from datetime import datetime, timezone
@@ -45,7 +46,7 @@ def check_ssl(hostname: str) -> dict:
                     "summary": "Certificate is EXPIRED", "details": details}
         if days_left <= 14:
             return {"name": name, "status": "fail", "score": 10,
-                    "summary": f"Certificate expires in {days_left} days — renew immediately", "details": details}
+                    "summary": f"Certificate expires in {days_left} days - renew immediately", "details": details}
         if days_left <= 30:
             return {"name": name, "status": "warn", "score": 60,
                     "summary": f"Certificate expires in {days_left} days", "details": details}
@@ -62,7 +63,7 @@ def check_ssl(hostname: str) -> dict:
                 "summary": "Certificate verification failed", "details": [str(e)]}
     except ConnectionRefusedError:
         return {"name": name, "status": "fail", "score": 0,
-                "summary": "Port 443 not open — HTTPS not available", "details": []}
+                "summary": "Port 443 not open - HTTPS not available", "details": []}
     except Exception as e:
         return {"name": name, "status": "fail", "score": 0,
                 "summary": "SSL check failed", "details": [str(e)]}

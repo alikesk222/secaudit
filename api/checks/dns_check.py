@@ -1,3 +1,4 @@
+# -*- coding: utf-8 -*-
 import dns.resolver
 import dns.exception
 
@@ -44,7 +45,7 @@ def check_dns(hostname: str) -> dict:
     except Exception:
         pass
     if not spf_found:
-        issues.append("No SPF record — email spoofing is possible")
+        issues.append("No SPF record - email spoofing is possible")
 
     # DMARC
     dmarc_found = False
@@ -56,19 +57,18 @@ def check_dns(hostname: str) -> dict:
                 details.append(f"DMARC: {txt[:100]}")
                 score += 25
                 dmarc_found = True
-                # Check policy
                 if "p=reject" in txt:
                     details.append("DMARC policy: reject (strongest)")
                 elif "p=quarantine" in txt:
                     details.append("DMARC policy: quarantine")
                 elif "p=none" in txt:
-                    issues.append("DMARC policy=none — emails are not rejected/quarantined")
+                    issues.append("DMARC policy=none - emails are not rejected/quarantined")
                     score -= 10
                 break
     except Exception:
         pass
     if not dmarc_found:
-        issues.append("No DMARC record — phishing emails using your domain won't be blocked")
+        issues.append("No DMARC record - phishing emails using your domain won't be blocked")
 
     # DNSSEC (basic check)
     try:

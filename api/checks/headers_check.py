@@ -1,3 +1,4 @@
+# -*- coding: utf-8 -*-
 import requests
 
 HEADERS = {
@@ -51,7 +52,7 @@ def check_headers(url: str) -> dict:
                 present.append(f"{meta['name']}: {headers_lower[key][:80]}")
                 earned += meta["weight"]
             else:
-                missing.append(f"Missing: {meta['name']} — {meta['desc']}")
+                missing.append(f"Missing: {meta['name']} - {meta['desc']}")
 
         score = round(earned / total_weight * 100)
 
@@ -69,10 +70,10 @@ def check_headers(url: str) -> dict:
             summary = f"{len(present)}/{len(HEADERS)} security headers present"
         elif score >= 50:
             status = "warn"
-            summary = f"{len(present)}/{len(HEADERS)} headers present — {len(missing)} missing"
+            summary = f"{len(present)}/{len(HEADERS)} headers present - {len(missing)} missing"
         else:
             status = "fail"
-            summary = f"Only {len(present)}/{len(HEADERS)} headers present — significant gaps"
+            summary = f"Only {len(present)}/{len(HEADERS)} headers present - significant gaps"
 
         return {"name": name, "status": status, "score": score,
                 "summary": summary, "details": details}

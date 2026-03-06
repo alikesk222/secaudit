@@ -1,20 +1,21 @@
+# -*- coding: utf-8 -*-
 import socket
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
 PORTS = {
-    21:   ("FTP",         "warn",  "FTP is unencrypted — use SFTP instead"),
-    22:   ("SSH",         "info",  "SSH open — ensure key-based auth, disable root login"),
-    23:   ("Telnet",      "fail",  "Telnet is unencrypted and insecure — disable immediately"),
+    21:   ("FTP",         "warn",  "FTP is unencrypted - use SFTP instead"),
+    22:   ("SSH",         "info",  "SSH open - ensure key-based auth, disable root login"),
+    23:   ("Telnet",      "fail",  "Telnet is unencrypted and insecure - disable immediately"),
     25:   ("SMTP",        "info",  "SMTP open"),
-    80:   ("HTTP",        "info",  "HTTP open — ensure redirect to HTTPS"),
+    80:   ("HTTP",        "info",  "HTTP open - ensure redirect to HTTPS"),
     443:  ("HTTPS",       "pass",  "HTTPS open"),
-    3306: ("MySQL",       "fail",  "MySQL exposed to the internet — restrict to localhost"),
-    3389: ("RDP",         "warn",  "RDP exposed — high risk of brute-force attacks"),
-    5432: ("PostgreSQL",  "fail",  "PostgreSQL exposed to the internet — restrict to localhost"),
-    6379: ("Redis",       "fail",  "Redis exposed — often unauthenticated by default"),
-    8080: ("HTTP-Alt",    "warn",  "Alternate HTTP port open — may expose dev/admin services"),
+    3306: ("MySQL",       "fail",  "MySQL exposed to the internet - restrict to localhost"),
+    3389: ("RDP",         "warn",  "RDP exposed - high risk of brute-force attacks"),
+    5432: ("PostgreSQL",  "fail",  "PostgreSQL exposed to the internet - restrict to localhost"),
+    6379: ("Redis",       "fail",  "Redis exposed - often unauthenticated by default"),
+    8080: ("HTTP-Alt",    "warn",  "Alternate HTTP port open - may expose dev/admin services"),
     8443: ("HTTPS-Alt",   "info",  "Alternate HTTPS port open"),
-    27017:("MongoDB",     "fail",  "MongoDB exposed — often unauthenticated, high risk"),
+    27017:("MongoDB",     "fail",  "MongoDB exposed - often unauthenticated, high risk"),
 }
 
 
@@ -40,7 +41,7 @@ def check_ports(hostname: str) -> dict:
             is_open = future.result()
             if is_open:
                 service, severity, note = PORTS[port]
-                entry = f"Port {port} ({service}) open — {note}"
+                entry = f"Port {port} ({service}) open - {note}"
                 if severity == "fail":
                     critical_open.append(entry)
                 elif severity == "warn":

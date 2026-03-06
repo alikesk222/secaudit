@@ -1,3 +1,4 @@
+# -*- coding: utf-8 -*-
 import requests
 import socket
 
@@ -7,7 +8,7 @@ def check_reputation(url: str, hostname: str) -> dict:
     details = []
     issues = []
 
-    # 1 — Google Safe Browsing (Transparency Report lookup via public API)
+    # Google Safe Browsing (Transparency Report lookup)
     gsb_ok = True
     try:
         resp = requests.get(
@@ -25,14 +26,14 @@ def check_reputation(url: str, hostname: str) -> dict:
     except Exception:
         details.append("Google Safe Browsing: check skipped (timeout)")
 
-    # 2 — Check if domain resolves (basic validation)
+    # Check if domain resolves
     try:
         ip = socket.gethostbyname(hostname)
         details.append(f"Domain resolves to: {ip}")
     except Exception:
-        issues.append("Domain does not resolve — may be inactive")
+        issues.append("Domain does not resolve - may be inactive")
 
-    # 3 — HTTPS redirect check
+    # HTTPS redirect check
     try:
         http_url = f"http://{hostname}/"
         resp = requests.get(http_url, timeout=8, allow_redirects=False,
@@ -40,7 +41,7 @@ def check_reputation(url: str, hostname: str) -> dict:
         if resp.status_code in (301, 302, 307, 308):
             loc = resp.headers.get("Location", "")
             if loc.startswith("https://"):
-                details.append("HTTP → HTTPS redirect: correctly configured")
+                details.append("HTTP to HTTPS redirect: correctly configured")
             else:
                 issues.append(f"HTTP redirect goes to: {loc} (not HTTPS)")
         elif resp.status_code == 200:
