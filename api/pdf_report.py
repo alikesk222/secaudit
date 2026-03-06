@@ -3,10 +3,10 @@ from datetime import datetime
 
 
 STATUS_COLORS = {
-    "pass": (34, 197, 94),    # green
-    "warn": (234, 179, 8),    # yellow
-    "fail": (239, 68, 68),    # red
-    "info": (96, 165, 250),   # blue
+    "pass": (34, 197, 94),
+    "warn": (234, 179, 8),
+    "fail": (239, 68, 68),
+    "info": (96, 165, 250),
 }
 
 GRADE_COLORS = {
@@ -17,6 +17,11 @@ GRADE_COLORS = {
     "D":  (249, 115, 22),
     "F":  (239, 68, 68),
 }
+
+
+def _safe(text: str) -> str:
+    """Strip characters outside Latin-1 range so Helvetica doesn't crash."""
+    return text.encode("latin-1", errors="replace").decode("latin-1")
 
 
 def generate_pdf(scan: dict) -> bytes:
@@ -48,10 +53,10 @@ def generate_pdf(scan: dict) -> bytes:
     # Target
     pdf.set_font("Helvetica", "B", 14)
     pdf.set_text_color(30, 30, 30)
-    pdf.cell(0, 10, f"Target: {scan['url']}", ln=True)
+    pdf.cell(0, 10, _safe(f"Target: {scan['url']}"), ln=True)
     pdf.set_font("Helvetica", "", 11)
     pdf.set_text_color(100, 100, 100)
-    pdf.cell(0, 6, f"Scan completed: {scan.get('finished_at', 'N/A')}", ln=True)
+    pdf.cell(0, 6, _safe(f"Scan completed: {scan.get('finished_at', 'N/A')}"), ln=True)
     pdf.ln(4)
 
     # Score box
@@ -83,7 +88,6 @@ def generate_pdf(scan: dict) -> bytes:
     for check in scan.get("checks", []):
         color = STATUS_COLORS.get(check["status"], (150, 150, 150))
 
-        # Check header
         pdf.set_fill_color(*color)
         pdf.set_text_color(255, 255, 255)
         pdf.set_font("Helvetica", "B", 10)
@@ -93,20 +97,18 @@ def generate_pdf(scan: dict) -> bytes:
         pdf.set_text_color(30, 30, 30)
         pdf.set_font("Helvetica", "B", 11)
         pdf.cell(10, 7, "")
-        pdf.cell(0, 7, check["name"], ln=True)
+        pdf.cell(0, 7, _safe(check["name"]), ln=True)
 
-        # Summary
         pdf.set_font("Helvetica", "", 10)
         pdf.set_text_color(60, 60, 60)
         pdf.set_x(30)
-        pdf.cell(0, 6, check["summary"], ln=True)
+        pdf.cell(0, 6, _safe(check["summary"]), ln=True)
 
-        # Details
         for detail in check.get("details", [])[:6]:
             pdf.set_x(32)
             pdf.set_font("Helvetica", "", 9)
             pdf.set_text_color(100, 100, 100)
-            pdf.multi_cell(170, 5, f"• {detail}", ln=True)
+            pdf.multi_cell(170, 5, _safe(f"* {detail}"), ln=True)
 
         pdf.ln(3)
 
@@ -114,14 +116,14 @@ def generate_pdf(scan: dict) -> bytes:
     pdf.set_y(-20)
     pdf.set_font("Helvetica", "", 8)
     pdf.set_text_color(150, 150, 150)
-    pdf.cell(0, 5, "SecAudit — Web Application Security Scanner | github.com/alikesk222/secaudit", align="C")
+    pdf.cell(0, 5, "SecAudit - Web Application Security Scanner | github.com/alikesk222/secaudit", align="C")
 
     return bytes(pdf.output())
 
 
 def _score_label(score: int) -> str:
     if score >= 90: return "Excellent security posture"
-    if score >= 75: return "Good — minor improvements recommended"
-    if score >= 50: return "Fair — several issues need attention"
-    if score >= 25: return "Poor — significant security gaps"
-    return "Critical — immediate action required"
+    if score >= 75: return "Good - minor improvements recommended"
+    if score >= 50: return "Fair - several issues need attention"
+    if score >= 25: return "Poor - significant security gaps"
+    return "Critical - immediate action required"
